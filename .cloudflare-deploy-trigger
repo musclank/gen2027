@@ -1,0 +1,2 @@
+Cloudflare Pages deployment trigger
+Triggered after confirming Build command is set to npm run build.
