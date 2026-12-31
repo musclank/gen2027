@@ -1,6 +1,5 @@
 import "./dashboard.css";
 import SessionGate from "./session-gate";
-import SessionGate from "./session-gate";
 
 const workspaces = [
   { label: "Creator Studio", detail: "Ideas, drafts, and AI-assisted creation", mark: "01", state: "Coming next" },
