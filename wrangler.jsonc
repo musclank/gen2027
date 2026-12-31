@@ -1,11 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "creator-os",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  }
+  "name": "gen2027-dyj",
+  "pages_build_output_dir": "./out",
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": ["nodejs_compat"]
 }
