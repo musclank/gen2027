@@ -12,8 +12,8 @@ export default function Home() {
     <main className="shell">
       <nav className="nav">
         <a className="brand" href="#"><span className="brand-mark">C</span> CREATOR<span className="brand-muted">OS</span></a>
-        <div className="nav-links"><a href="#platform">Platform</a><a href="#vision">Vision</a><a href="#roadmap">Roadmap</a></div>
-        <a className="nav-cta" href="#waitlist">Get early access <span>↗</span></a>
+        <div className="nav-links"><a href="#platform">Platform</a><a href="#vision">Vision</a><a href="#roadmap">Roadmap</a><a href="/dashboard">Workspace</a></div>
+        <a className="nav-cta" href="/dashboard">Open workspace</a>
       </nav>
 
       <section className="hero" id="vision">
