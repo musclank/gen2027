@@ -1,3 +1,5 @@
+import "./dashboard.css";
+
 const workspaces = [
   { label: "Creator Studio", detail: "Ideas, drafts, and AI-assisted creation", mark: "01", state: "Coming next" },
   { label: "My Identity", detail: "Your public creator profile and portfolio", mark: "02", state: "Foundation" },
