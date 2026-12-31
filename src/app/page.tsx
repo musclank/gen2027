@@ -13,7 +13,7 @@ export default function Home() {
       <nav className="nav">
         <a className="brand" href="#"><span className="brand-mark">C</span> CREATOR<span className="brand-muted">OS</span></a>
         <div className="nav-links"><a href="#platform">Platform</a><a href="#vision">Vision</a><a href="#roadmap">Roadmap</a><a href="/dashboard">Workspace</a></div>
-        <a className="nav-cta" href="/dashboard">Open workspace</a>
+        <a className="nav-cta" href="/login">Sign in</a>
       </nav>
 
       <section className="hero" id="vision">
@@ -21,7 +21,7 @@ export default function Home() {
           <div className="eyebrow"><span className="pulse" /> THE CREATOR ECONOMY, REBUILT</div>
           <h1>Your work.<br /><em>Your world.</em><br />Your upside.</h1>
           <p className="hero-text">One operating system to create, connect, own, and earn. Built for the next generation of independent creators.</p>
-          <div className="hero-actions"><a className="primary-btn" href="#platform">Explore the platform</a><a className="text-btn" href="#roadmap">See what’s coming</a></div>
+          <div className="hero-actions"><a className="primary-btn" href="/register">Create your account</a><a className="text-btn" href="#roadmap">See what’s coming</a></div>
           <div className="hero-note"><span className="note-line" /> AI-native <b>·</b> Web3-enabled <b>·</b> Creator-first</div>
         </div>
         <div className="hero-visual" aria-label="Creator OS platform preview">
