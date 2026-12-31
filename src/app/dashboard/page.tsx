@@ -1,5 +1,6 @@
 import "./dashboard.css";
 import SessionGate from "./session-gate";
+import SessionGate from "./session-gate";
 
 const workspaces = [
   { label: "Creator Studio", detail: "Ideas, drafts, and AI-assisted creation", mark: "01", state: "Coming next" },
@@ -16,6 +17,7 @@ const activity = [
 
 export default function DashboardPage() {
   return (
+    <SessionGate>
     <main className="dash-shell">
       <aside className="dash-sidebar">
         <a className="dash-brand" href="/"><span className="dash-brand-mark">C</span><span>CREATOR<span>OS</span></span></a>
@@ -44,5 +46,6 @@ export default function DashboardPage() {
         </div>
       </section>
     </main>
+    </SessionGate>
   );
 }
