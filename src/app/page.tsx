@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { BarChart3, RotateCcw, Sparkles, Store, UsersRound, WalletCards, X, ZoomIn, ZoomOut, UserRound } from "lucide-react";
+import { BarChart3, Layers3, RotateCcw, Sparkles, Store, UsersRound, WalletCards, X, ZoomIn, ZoomOut, UserRound } from "lucide-react";
 
 const worlds = [
   { id: "studio", icon: Sparkles, name: "Creator Studio", label: "CREATE", x: 14, y: 18, description: "Turn raw ideas into standout content with an AI-native creative workspace.", details: ["AI-assisted ideas & writing", "Campaign and content planning", "Creative asset workspace"], color: "violet" },
@@ -82,7 +82,7 @@ export default function Home() {
     <main className="infinite-app">
       <div className="space-glow" />
       <header className="infinite-nav">
-        <a className="brand" href="/" aria-label="Creator OS home"><span className="brand-mark">C</span> CREATOR<span className="brand-muted">OS</span></a>
+        <a className="brand" href="/" aria-label="Creator OS home"><span className="brand-mark"><Layers3 size={17} strokeWidth={2.2} /></span> CREATOR<span className="brand-muted">OS</span></a>
         <div className="nav-center"><span className="live-dot" /> THE CREATOR UNIVERSE</div>
         <a className="nav-login" href="/login">Sign in</a>
       </header>
