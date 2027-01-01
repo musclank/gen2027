@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { BarChart3, RotateCcw, Sparkles, Store, UsersRound, WalletCards, X, ZoomIn, ZoomOut, UserRound } from "lucide-react";
 
 const worlds = [
-  { id: "studio", name: "Creator Studio", label: "CREATE", x: 14, y: 18, description: "Turn raw ideas into standout content with an AI-native creative workspace.", details: ["AI-assisted ideas & writing", "Campaign and content planning", "Creative asset workspace"], color: "violet" },
-  { id: "identity", name: "Creator Identity", label: "OWN", x: 57, y: 13, description: "A portable home for your work, reputation, audience, and wallet.", details: ["Public creator profile", "Portfolio and reputation", "Wallet identity"], color: "blue" },
-  { id: "marketplace", name: "Marketplace", label: "SELL", x: 70, y: 56, description: "Turn your knowledge and creativity into digital products and experiences.", details: ["Digital products & collections", "Templates and premium content", "Creator storefronts"], color: "cyan" },
-  { id: "community", name: "Community", label: "CONNECT", x: 36, y: 66, description: "Build closer relationships through memberships and fan-powered spaces.", details: ["Membership experiences", "Token-gated access", "Fan support"], color: "pink" },
-  { id: "earnings", name: "Onchain Earnings", label: "EARN", x: 12, y: 53, description: "Accept USDC, receive tips, and track transparent creator earnings on Base.", details: ["USDC payments", "Direct tips and sales", "Onchain transaction history"], color: "green" },
-  { id: "growth", name: "Growth Intelligence", label: "GROW", x: 43, y: 38, description: "Understand your audience and make smarter decisions with useful insights.", details: ["Audience and engagement", "Campaign performance", "Revenue analytics"], color: "gold" }
+  { id: "studio", icon: Sparkles, name: "Creator Studio", label: "CREATE", x: 14, y: 18, description: "Turn raw ideas into standout content with an AI-native creative workspace.", details: ["AI-assisted ideas & writing", "Campaign and content planning", "Creative asset workspace"], color: "violet" },
+  { id: "identity", icon: UserRound, name: "Creator Identity", label: "OWN", x: 57, y: 13, description: "A portable home for your work, reputation, audience, and wallet.", details: ["Public creator profile", "Portfolio and reputation", "Wallet identity"], color: "blue" },
+  { id: "marketplace", icon: Store, name: "Marketplace", label: "SELL", x: 70, y: 56, description: "Turn your knowledge and creativity into digital products and experiences.", details: ["Digital products & collections", "Templates and premium content", "Creator storefronts"], color: "cyan" },
+  { id: "community", icon: UsersRound, name: "Community", label: "CONNECT", x: 36, y: 66, description: "Build closer relationships through memberships and fan-powered spaces.", details: ["Membership experiences", "Token-gated access", "Fan support"], color: "pink" },
+  { id: "earnings", icon: WalletCards, name: "Onchain Earnings", label: "EARN", x: 12, y: 53, description: "Accept USDC, receive tips, and track transparent creator earnings on Base.", details: ["USDC payments", "Direct tips and sales", "Onchain transaction history"], color: "green" },
+  { id: "growth", icon: BarChart3, name: "Growth Intelligence", label: "GROW", x: 43, y: 38, description: "Understand your audience and make smarter decisions with useful insights.", details: ["Audience and engagement", "Campaign performance", "Revenue analytics"], color: "gold" }
 ];
 
 type Point = { x: number; y: number };
@@ -106,7 +107,7 @@ export default function Home() {
           <div className="universe-core"><div className="core-halo" /><span className="core-letter">C<span>.</span></span><strong>CREATOR OS</strong><small>ONE UNIVERSE · MANY POSSIBILITIES</small></div>
           {worlds.map(world => (
             <button key={world.id} className={`world-node ${world.color} ${active === world.id ? "selected" : ""}`} style={{ left: `${world.x}%`, top: `${world.y}%` }} onClick={() => focusWorld(world.id)}>
-              <span className="node-orbit" /><span className="node-icon">{world.label.slice(0, 1)}</span><span className="node-label">{world.name}</span><small>{world.label}</small>
+              <span className="node-orbit" /><span className="node-icon"><world.icon size={23} strokeWidth={1.8} /></span><span className="node-label">{world.name}</span><small>{world.label}</small>
             </button>
           ))}
           <div className="universe-caption caption-one">CREATE WITHOUT LIMITS</div><div className="universe-caption caption-two">OWN YOUR VALUE</div>
@@ -115,7 +116,7 @@ export default function Home() {
       </div>
 
       {selected && <aside className="world-detail">
-        <button className="detail-close" onClick={() => setActive(null)} aria-label="Close details">×</button>
+        <button className="detail-close" onClick={() => setActive(null)} aria-label="Close details"><X size={18} /></button>
         <span className="detail-kicker">{selected.label} / CREATOR OS WORLD</span>
         <h2>{selected.name}</h2><p>{selected.description}</p>
         <ul>{selected.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
@@ -123,11 +124,11 @@ export default function Home() {
       </aside>}
 
       <div className="zoom-controls" aria-label="Canvas controls">
-        <button onClick={() => zoomAt(zoom * 1.18)} aria-label="Zoom in">+</button>
+        <button onClick={() => zoomAt(zoom * 1.18)} aria-label="Zoom in"><ZoomIn size={16} /></button>
         <span>{Math.round(zoom * 100)}%</span>
-        <button onClick={() => zoomAt(zoom / 1.18)} aria-label="Zoom out">−</button>
+        <button onClick={() => zoomAt(zoom / 1.18)} aria-label="Zoom out"><ZoomOut size={16} /></button>
         <i />
-        <button onClick={reset} aria-label="Reset view">Reset</button>
+        <button onClick={reset} aria-label="Reset view"><RotateCcw size={13} /> Reset</button>
       </div>
 
       <div className="world-index"><span>DISCOVER A WORLD</span>{worlds.map(world => <button key={world.id} className={active === world.id ? "active" : ""} onClick={() => focusWorld(world.id)}>{world.name}</button>)}</div>
