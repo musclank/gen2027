@@ -1,49 +1,137 @@
-const features = [
-  { number: "01", title: "Creator Studio", text: "Turn ideas into content, campaigns, and creative assets with an AI-powered workspace.", tag: "CREATE" },
-  { number: "02", title: "Creator Identity", text: "Build a portable profile with your work, audience, wallet, and reputation in one place.", tag: "OWN" },
-  { number: "03", title: "Digital Marketplace", text: "Publish and sell digital products, collections, templates, and premium experiences.", tag: "SELL" },
-  { number: "04", title: "Community", text: "Bring your audience closer with memberships, gated spaces, and direct fan support.", tag: "CONNECT" },
-  { number: "05", title: "Onchain Earnings", text: "Accept USDC, receive tips, and track every sale with transparent onchain settlement.", tag: "EARN" },
-  { number: "06", title: "Growth Intelligence", text: "Understand your audience, content performance, campaigns, and revenue momentum.", tag: "GROW" }
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+
+const worlds = [
+  { id: "studio", name: "Creator Studio", label: "CREATE", x: 14, y: 18, description: "Turn raw ideas into standout content with an AI-native creative workspace.", details: ["AI-assisted ideas & writing", "Campaign and content planning", "Creative asset workspace"], color: "violet" },
+  { id: "identity", name: "Creator Identity", label: "OWN", x: 57, y: 13, description: "A portable home for your work, reputation, audience, and wallet.", details: ["Public creator profile", "Portfolio and reputation", "Wallet identity"], color: "blue" },
+  { id: "marketplace", name: "Marketplace", label: "SELL", x: 70, y: 56, description: "Turn your knowledge and creativity into digital products and experiences.", details: ["Digital products & collections", "Templates and premium content", "Creator storefronts"], color: "cyan" },
+  { id: "community", name: "Community", label: "CONNECT", x: 36, y: 66, description: "Build closer relationships through memberships and fan-powered spaces.", details: ["Membership experiences", "Token-gated access", "Fan support"], color: "pink" },
+  { id: "earnings", name: "Onchain Earnings", label: "EARN", x: 12, y: 53, description: "Accept USDC, receive tips, and track transparent creator earnings on Base.", details: ["USDC payments", "Direct tips and sales", "Onchain transaction history"], color: "green" },
+  { id: "growth", name: "Growth Intelligence", label: "GROW", x: 43, y: 38, description: "Understand your audience and make smarter decisions with useful insights.", details: ["Audience and engagement", "Campaign performance", "Revenue analytics"], color: "gold" }
 ];
 
+type Point = { x: number; y: number };
+type Pointer = { x: number; y: number };
+
 export default function Home() {
+  const [zoom, setZoom] = useState(0.72);
+  const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
+  const [active, setActive] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const pointers = useRef(new Map<number, Pointer>());
+  const lastPoint = useRef<Point | null>(null);
+  const pinchDistance = useRef<number | null>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+
+  const clampZoom = (value: number) => Math.min(2.4, Math.max(0.38, value));
+  const zoomAt = useCallback((next: number) => setZoom(current => clampZoom(next)), []);
+  const reset = () => { setZoom(0.72); setOffset({ x: 0, y: 0 }); setActive(null); };
+
+  const focusWorld = (id: string) => {
+    const world = worlds.find(item => item.id === id);
+    if (!world) return;
+    setActive(id);
+    setZoom(1.48);
+    setOffset({ x: (50 - world.x) * 5.1, y: (45 - world.y) * 4.2 });
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button, a")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.current.size === 1) lastPoint.current = { x: event.clientX, y: event.clientY };
+    if (pointers.current.size === 2) {
+      const pts = [...pointers.current.values()];
+      pinchDistance.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+    setDragging(true);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(event.pointerId)) return;
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.current.size === 2) {
+      const pts = [...pointers.current.values()];
+      const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDistance.current) zoomAt(zoom * (distance / pinchDistance.current));
+      pinchDistance.current = distance;
+      return;
+    }
+    const previous = lastPoint.current;
+    if (previous) setOffset(current => ({ x: current.x + event.clientX - previous.x, y: current.y + event.clientY - previous.y }));
+    lastPoint.current = { x: event.clientX, y: event.clientY };
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(event.pointerId);
+    if (pointers.current.size < 2) pinchDistance.current = null;
+    if (pointers.current.size === 0) { lastPoint.current = null; setDragging(false); }
+    else lastPoint.current = [...pointers.current.values()][0];
+  };
+
+  const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    zoomAt(zoom * (event.deltaY < 0 ? 1.09 : 0.92));
+  };
+
+  const selected = worlds.find(item => item.id === active);
+
   return (
-    <main className="shell">
-      <nav className="nav">
-        <a className="brand" href="#"><span className="brand-mark">C</span> CREATOR<span className="brand-muted">OS</span></a>
-        <div className="nav-links"><a href="#platform">Platform</a><a href="#vision">Vision</a><a href="#roadmap">Roadmap</a><a href="/dashboard">Workspace</a></div>
-        <a className="nav-cta" href="/login">Sign in</a>
-      </nav>
+    <main className="infinite-app">
+      <div className="space-glow" />
+      <header className="infinite-nav">
+        <a className="brand" href="/" aria-label="Creator OS home"><span className="brand-mark">C</span> CREATOR<span className="brand-muted">OS</span></a>
+        <div className="nav-center"><span className="live-dot" /> THE CREATOR UNIVERSE</div>
+        <a className="nav-login" href="/login">Sign in</a>
+      </header>
 
-      <section className="hero" id="vision">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="pulse" /> THE CREATOR ECONOMY, REBUILT</div>
-          <h1>Your work.<br /><em>Your world.</em><br />Your upside.</h1>
-          <p className="hero-text">One operating system to create, connect, own, and earn. Built for the next generation of independent creators.</p>
-          <div className="hero-actions"><a className="primary-btn" href="/register">Create your account</a><a className="text-btn" href="#roadmap">See what’s coming</a></div>
-          <div className="hero-note"><span className="note-line" /> AI-native <b>·</b> Web3-enabled <b>·</b> Creator-first</div>
+      <div className="canvas-hint"><span>EXPLORE THE UNIVERSE</span><small>Drag to move · Scroll or pinch to zoom · Select a world to explore</small></div>
+
+      <div
+        ref={canvas}
+        className={`infinite-canvas ${dragging ? "is-dragging" : ""}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onWheel={onWheel}
+      >
+        <div className="universe-grid" style={{ transform: `translate(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px)) scale(${zoom})` }}>
+          <div className="universe-ring ring-a" /><div className="universe-ring ring-b" /><div className="universe-ring ring-c" />
+          <svg className="world-links" viewBox="0 0 1000 760" aria-hidden="true">
+            <path d="M500 365 L190 170 M500 365 L700 145 M500 365 L810 540 M500 365 L400 650 M500 365 L150 510 M500 365 L600 400" />
+            <path d="M190 170 L700 145 L810 540 L400 650 L150 510 Z" className="outer-link" />
+          </svg>
+          <div className="universe-core"><div className="core-halo" /><span className="core-letter">C<span>.</span></span><strong>CREATOR OS</strong><small>ONE UNIVERSE · MANY POSSIBILITIES</small></div>
+          {worlds.map(world => (
+            <button key={world.id} className={`world-node ${world.color} ${active === world.id ? "selected" : ""}`} style={{ left: `${world.x}%`, top: `${world.y}%` }} onClick={() => focusWorld(world.id)}>
+              <span className="node-orbit" /><span className="node-icon">{world.label.slice(0, 1)}</span><span className="node-label">{world.name}</span><small>{world.label}</small>
+            </button>
+          ))}
+          <div className="universe-caption caption-one">CREATE WITHOUT LIMITS</div><div className="universe-caption caption-two">OWN YOUR VALUE</div>
+          <div className="universe-caption caption-three">BUILT ON BASE</div>
         </div>
-        <div className="hero-visual" aria-label="Creator OS platform preview">
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-          <div className="visual-core"><div className="core-symbol">C<span>.</span></div><div className="core-caption">CREATOR<br />ECONOMY OS</div></div>
-          <div className="float-card card-top"><span className="mini-icon">✳</span><div><small>CREATIVE FLOW</small><strong>Idea → Impact</strong></div><span className="card-dot" /></div>
-          <div className="float-card card-bottom"><span className="coin-icon">$</span><div><small>ONCHAIN PAYOUTS</small><strong>USDC · BASE</strong></div><span className="status-live">LIVE READY</span></div>
-          <div className="visual-label label-left">CREATE<br />WITHOUT LIMITS</div><div className="visual-label label-right">OWN<br />YOUR VALUE</div>
-        </div>
-      </section>
+      </div>
 
-      <section className="signal-row"><div><strong>ONE HOME</strong><span>for your creator business</span></div><div><strong>AI-NATIVE</strong><span>tools that move with you</span></div><div><strong>ONCHAIN</strong><span>ownership and payments</span></div><div><strong>GLOBAL</strong><span>built for creators everywhere</span></div></section>
+      {selected && <aside className="world-detail">
+        <button className="detail-close" onClick={() => setActive(null)} aria-label="Close details">×</button>
+        <span className="detail-kicker">{selected.label} / CREATOR OS WORLD</span>
+        <h2>{selected.name}</h2><p>{selected.description}</p>
+        <ul>{selected.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
+        <a href="/dashboard" className="detail-link">Open workspace</a>
+      </aside>}
 
-      <section className="platform-section" id="platform">
-        <div className="section-heading"><div><div className="eyebrow">THE CREATOR OS ECOSYSTEM</div><h2>Everything you need.<br /><em>Nothing holding you back.</em></h2></div><p>From the first spark to a sustainable creator business, every part of your journey works together.</p></div>
-        <div className="feature-grid">{features.map((f) => <article className="feature-card" key={f.title}><div className="feature-top"><span>{f.tag}</span><span className="feature-number">{f.number}</span></div><h3>{f.title}</h3><p>{f.text}</p><div className="feature-line" /></article>)}</div>
-      </section>
+      <div className="zoom-controls" aria-label="Canvas controls">
+        <button onClick={() => zoomAt(zoom * 1.18)} aria-label="Zoom in">+</button>
+        <span>{Math.round(zoom * 100)}%</span>
+        <button onClick={() => zoomAt(zoom / 1.18)} aria-label="Zoom out">−</button>
+        <i />
+        <button onClick={reset} aria-label="Reset view">Reset</button>
+      </div>
 
-      <section className="roadmap" id="roadmap"><div className="eyebrow">BUILT IN LAYERS</div><h2>A stronger creator economy<br /><em>starts with better foundations.</em></h2><div className="roadmap-grid"><div><span>PHASE 01 · FOUNDATION</span><h3>Identity & workspace</h3><p>Profiles, authentication, wallet connection, and the creator dashboard.</p></div><div><span>PHASE 02 · CREATOR ECONOMY</span><h3>Create & monetize</h3><p>AI studio, publishing, marketplace, USDC payments, and tipping.</p></div><div><span>PHASE 03 · OPEN ECOSYSTEM</span><h3>Own & expand</h3><p>Collectibles, memberships, analytics, campaigns, and integrations.</p></div></div></section>
-
-      <section className="closing" id="waitlist"><div className="eyebrow">THE NEXT CHAPTER IS YOURS</div><h2>Make what matters.<br /><em>Own what you build.</em></h2><p>CREATOR OS is building the infrastructure for a more open creator economy.</p><a className="primary-btn" href="https://github.com/musclank/gen2027" target="_blank" rel="noreferrer">Follow the build on GitHub</a></section>
-      <footer><a className="brand" href="#"><span className="brand-mark">C</span> CREATOR<span className="brand-muted">OS</span></a><span>Independent by nature. Open by design.</span><span>© 2027 CREATOR OS</span></footer>
+      <div className="world-index"><span>DISCOVER A WORLD</span>{worlds.map(world => <button key={world.id} className={active === world.id ? "active" : ""} onClick={() => focusWorld(world.id)}>{world.name}</button>)}</div>
+      <div className="canvas-footer"><span>CREATOR OS © 2027</span><span>CREATE · CONNECT · OWN · EARN</span><a href="/register">Start creating</a></div>
     </main>
   );
 }
