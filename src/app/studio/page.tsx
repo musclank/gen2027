@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import SessionGate from "../dashboard/session-gate";
-import { Activity, ArrowUp, AudioLines, Bot, Braces, ChevronDown, CircleHelp, Command, FileText, Image, Layers3, MessageSquare, Plus, Search, Settings2, Sparkles, Video, WandSparkles } from "lucide-react";
+import "../dashboard/dashboard.css";
+import { Activity, ArrowUp, AudioLines, Bot, Braces, ChevronDown, CircleHelp, Command, Image, Layers3, MessageSquare, Plus, Settings2, Sparkles, Video, WandSparkles } from "lucide-react";
 import "./studio.css";
 
 const models = [
