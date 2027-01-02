@@ -12,6 +12,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: C
     const model = typeof body.model === "string" ? body.model : "openrouter/auto";
     if (!message || message.length > 12000) return json({ error: "Enter a message of up to 12,000 characters." }, 400);
     if (!allowedModels.has(model)) return json({ error: "That model is not enabled in this workspace." }, 400);
+    const account = await env.DB.prepare("SELECT plan FROM users WHERE id=?").bind(user.id).first<{ plan: string }>();
+    const plan = account?.plan || "free";
+    const dailyLimit = plan === "team" ? 2000 : plan === "pro" ? 500 : 20;
+    const since = Math.floor(Date.now() / 1000) - 86400;
+    const usage = await env.DB.prepare("SELECT COUNT(*) AS total FROM ai_usage WHERE user_id=? AND created_at>=?").bind(user.id, since).first<{ total: number }>();
+    if ((usage?.total || 0) >= dailyLimit) return json({ error: "Your 24-hour AI request allowance has been reached. Upgrade your plan or try again later." }, 429);
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`, "Content-Type": "application/json", "HTTP-Referer": "https://gen2027-dyj.pages.dev", "X-Title": "NEXUS AI STUDIO" },
@@ -21,7 +27,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: C
     if (!response.ok) return json({ error: data.error?.message || "The AI provider could not complete the request." }, response.status === 429 ? 429 : 502);
     const reply = data.choices?.[0]?.message?.content;
     if (typeof reply !== "string") return json({ error: "The provider returned an empty response." }, 502);
-    return json({ reply, model });
+    await env.DB.prepare("INSERT INTO ai_usage (id,user_id,model,request_kind,input_chars,created_at) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), user.id, model, "chat", message.length, Math.floor(Date.now() / 1000)).run();
+    return json({ reply, model, usage: { dailyLimit, used: (usage?.total || 0) + 1, plan } });
   } catch (error) {
     if (error instanceof SyntaxError) return json({ error: "Invalid request body." }, 400);
     return serverError(error);
